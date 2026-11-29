@@ -62,7 +62,7 @@ def _wrap(text, width):
     breaks = []
     for (start, (end, candidates)) in lines.items():
         length = lambda pos: len(text[start:pos].rstrip().expandtabs(TAB))
-        if length(end) <= width or not candidates or DECLARATION.match(text[start:end]):        
+        if length(end) > width and candidates and not DECLARATION.match(text[start:end]):
             best = min((depth, kind) for (depth, kind, _) in candidates)
             options = [pos for (depth, kind, pos) in candidates if (depth, kind) == best]
             fitting = [pos for pos in options if length(pos) <= width]
