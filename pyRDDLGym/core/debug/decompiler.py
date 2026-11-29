@@ -171,7 +171,9 @@ class RDDLDecompiler:
                 for (gname, gvalue) in rddl.ground_var_with_values(name, values):
                     if gvalue != default_value:
                         gvar, objects = rddl.parse_grounded(gname)
-                        objects_str = ('(' + ','.join(objects) + ')') if objects else ''
+                        objects_str = ('(' + ','.join(
+                            f'@{o}' if rddl.is_literal(o) else o 
+                            for o in objects) + ')') if objects else ''
                         gvalue = self._value_to_string(gvalue)
                         assign_expr = f'\t\t{gvar}{objects_str} = {gvalue};'
                         nonfluents_statements.append(assign_expr)
@@ -211,7 +213,9 @@ class RDDLDecompiler:
                     gvar, objects = rddl.parse_grounded(gname)
                     if tuple(objects) not in skip and (
                             gvalue != default_value or entry['lifted'] is not None):
-                        objects_str = ('(' + ','.join(objects) + ')') if objects else ''
+                        objects_str = ('(' + ','.join(
+                            f'@{o}' if rddl.is_literal(o) else o 
+                            for o in objects) + ')') if objects else ''
                         gvalue = self._value_to_string(gvalue)
                         assign_expr = f'\t\t{gvar}{objects_str} = {gvalue};'
                         initstate_statements.append(assign_expr)
@@ -226,7 +230,9 @@ class RDDLDecompiler:
                 initstate_statements.append(
                     f'\t\t{name}({params}) = {self.decompile_expr(expr, level=2)};')
             for (objects, expr) in entry['ground'].items():
-                objects_str = ('(' + ','.join(objects) + ')') if objects else ''
+                objects_str = ('(' + ','.join(
+                    f'@{o}' if rddl.is_literal(o) else o 
+                    for o in objects) + ')') if objects else ''
                 initstate_statements.append(
                     f'\t\t{name}{objects_str} = {self.decompile_expr(expr, level=2)};')
         if initstate_statements:
@@ -348,6 +354,7 @@ class RDDLDecompiler:
         
     def _decompile_aggregation(self, expr, enclose, level):
         _, op = expr.etype
+        op = {'maximum': 'max', 'minimum': 'min'}.get(op, op)
         * pvars, arg = expr.args
         params = [pvar for (_, pvar) in pvars]
         agg = self._symbolic(op, params, aggregation=True)
