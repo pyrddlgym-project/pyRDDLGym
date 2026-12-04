@@ -15,14 +15,25 @@ where:
 import sys
 
 import pyRDDLGym
-from pyRDDLGym.core.policy import RandomAgent
+from pyRDDLGym.core.policy import NoOpAgent, RandomAgent
 
 
-def main(domain, instance, episodes=1, seed=42):
+def main(domain, instance, episodes=1, seed=42, agent='random', render=True, verbose=True):
     env = pyRDDLGym.make(domain, instance)
-    agent = RandomAgent(env, seed=seed)
-    agent.evaluate(env, episodes=episodes, verbose=True, render=True, seed=seed)
+    if agent == 'random':
+        policy = RandomAgent(env, seed=seed)
+    elif agent == 'noop':
+        policy = NoOpAgent(env.action_space)
+    else:
+        raise ValueError(f'Agent <{agent}> is invalid, must be one of [random, noop].')
+    stats = policy.evaluate(env, episodes=episodes, verbose=verbose, render=render, seed=seed)
     env.close()
+    print(f'episodes = {episodes}\n'
+          f'return   = {stats["mean"]:.4f} +/- {stats["stderr"]:.4f} (mean +/- stderr)\n'
+          f'           median {stats["median"]:.4f}, std {stats["std"]:.4f}, '
+          f'min {stats["min"]:.4f}, max {stats["max"]:.4f}\n'
+          f'steps    = {stats["lengths"].mean():.1f} on average')
+    return stats
 
 
 if __name__ == "__main__":

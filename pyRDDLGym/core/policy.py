@@ -106,7 +106,7 @@ class BaseAgent(metaclass=ABCMeta):
         
     def evaluate(self, env: RDDLEnv, episodes: int=1, 
                  verbose: bool=False, render: bool=False,
-                 seed: Optional[int]=None) -> Dict[str, float]:
+                 seed: Optional[int]=None) -> Dict[str, Any]:
         '''Evaluates the current agent on the specified environment by simulating
         roll-outs. Returns a dictionary of summary statistics of the returns
         accumulated on the roll-outs.
@@ -134,6 +134,7 @@ class BaseAgent(metaclass=ABCMeta):
         
         # start simulation
         history = np.zeros((episodes,))
+        lengths = np.zeros((episodes,), dtype=int)
         for episode in range(episodes):
             
             # restart episode
@@ -142,7 +143,8 @@ class BaseAgent(metaclass=ABCMeta):
             state, _ = env.reset(seed=seed)
             
             # simulate to end of horizon
-            for step in range(env.horizon):
+            for step in range(0 if env.done else env.horizon):
+                lengths[episode] = step + 1
                 if render:
                     env.render()
                 
@@ -184,7 +186,10 @@ class BaseAgent(metaclass=ABCMeta):
             'median': np.median(history),
             'min': np.min(history),
             'max': np.max(history),
-            'std': np.std(history)
+            'std': np.std(history),
+            'stderr': np.std(history, ddof=1) / np.sqrt(episodes) if episodes > 1 else 0.0,
+            'returns': history,
+            'lengths': lengths
         }
 
 

@@ -4,9 +4,10 @@ import pyRDDLGym
 from pyRDDLGym.core.server import RDDLSimServer
 
 
-def main(domain, instance):
-    env = pyRDDLGym.make(domain, instance)    
-    agent = RDDLSimServer(env.domain_text, env.instance_text, 30, 300)
+def main(domain, instance, rounds=30, time=300, port=2323, seed=None):
+    env = pyRDDLGym.make(domain, instance)
+    agent = RDDLSimServer(env.domain_text, env.instance_text, rounds, time,
+                          port=port, seed=seed)
     agent.run()
 
 
