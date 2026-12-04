@@ -51,7 +51,9 @@ pip install rddlrepository
 
 ## Quick start
 
-Create an environment, as in Gym, and evaluate a random policy on it:
+Evaluate a random policy from the command line with ``pyrddlgym run CartPole_Continuous_gym 0 --render`` (see ``pyrddlgym --help`` for all commands).
+
+In Python, create an environment, as in Gym, and evaluate a random policy on it:
 
 ```python
 import pyRDDLGym
