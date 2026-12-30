@@ -174,12 +174,12 @@ class RDDLDecompiler:
                         objects_str = ('(' + ','.join(
                             f'@{o}' if rddl.is_literal(o) else o 
                             for o in objects) + ')') if objects else ''
-                        gvalue = self._value_to_string(gvalue)
+                        gvalue = self._decompile_value(rddl, name, gvalue)
                         assign_expr = f'\t\t{gvar}{objects_str} = {gvalue};'
                         nonfluents_statements.append(assign_expr)
             else:
                 if values != default_value:
-                    values = self._value_to_string(values)
+                    values = self._decompile_value(rddl, name, values)
                     assign_expr = f'\t\t{name} = {values};'
                     nonfluents_statements.append(assign_expr)
         if nonfluents_statements:
@@ -216,12 +216,12 @@ class RDDLDecompiler:
                         objects_str = ('(' + ','.join(
                             f'@{o}' if rddl.is_literal(o) else o 
                             for o in objects) + ')') if objects else ''
-                        gvalue = self._value_to_string(gvalue)
+                        gvalue = self._decompile_value(rddl, name, gvalue)
                         assign_expr = f'\t\t{gvar}{objects_str} = {gvalue};'
                         initstate_statements.append(assign_expr)
             else:
                 if values != default_value and not skip:
-                    values = self._value_to_string(values)
+                    values = self._decompile_value(rddl, name, values)
                     assign_expr = f'\t\t{name} = {values};'
                     initstate_statements.append(assign_expr)
             if entry['lifted'] is not None:
@@ -305,6 +305,11 @@ class RDDLDecompiler:
                 args = ', '.join(map(str, params))
                 value += f'({args})'
         return value
+
+    def _decompile_value(self, rddl, name, value):
+        if rddl.variable_ranges[name] in rddl.enum_types:
+            return f'@{rddl.strip_literal(value)}'
+        return self._value_to_string(value)
 
     @staticmethod
     def _value_to_string(value):
